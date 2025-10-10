@@ -1,7 +1,7 @@
 #include <stdio.h>
 
 int main() {
-    printf("Hello from utils!\n");
+    printf("Hello world, from new function!\n");
 
     return (0);
 }
