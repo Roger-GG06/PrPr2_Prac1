@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="light_green">#a8cc54</color>
+    <color name="dark_blue">#13111f</color>
+    <color name="blue">#1d1a38</color>
+    <color name="gray">#27263b</color>
+    <color name="light_gray">#AAAAAA</color>
+    <color name="dark_red">#4A1020</color>
+    <color name="red">#FF3B6B</color>
+    <color name="detail_label_muted">#88FFFFFF</color>
+    <color name="quiz_button_text">#1A222A</color>
+    <color name="quiz_episode_label_text">#96A1D6</color>
+    <color name="quiz_result_out_of_text">#CFD5F3</color>
+    <color name="quiz_card_bg">#1A214B</color>
+    <color name="quiz_card_stroke">#2C366E</color>
+    <color name="quiz_option_bg">#171E45</color>
+    <color name="quiz_option_stroke">#29315E</color>
+    <color name="quiz_option_correct_bg">#214E30</color>
+    <color name="quiz_option_correct_stroke">#7FDB8A</color>
+    <color name="quiz_option_wrong_bg">#4C1F2A</color>
+    <color name="quiz_option_wrong_stroke">#FF8C8C</color>
+</resources>

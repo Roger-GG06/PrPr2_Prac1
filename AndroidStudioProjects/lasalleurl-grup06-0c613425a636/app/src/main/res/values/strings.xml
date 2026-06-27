@@ -1,0 +1,63 @@
+<resources>
+    <string name="cart_title">Cart</string>
+    <string name="home_title">Home</string>
+    <string name="favorite_title">Favorites</string>
+    <string name="profile_title">Profile</string>
+    <string name="app_name">ShopApp</string>
+
+    <string name="quiz_presentation">Rick and Morty Quiz</string>
+    <string name="btn_start_quiz">Start Quiz</string>
+    <string name="quiz_last_result_label">Quiz Result</string>
+    <string name="quiz_no_last_result">No quiz has been completed yet in this session.</string>
+    <string name="quiz_last_result_value">%1$d out of %2$d</string>
+    <string name="quiz_progress_format">Question %1$d / %2$d</string>
+    <string name="quiz_episode_label">EPISODE</string>
+    <string name="quiz_result_title">Quiz Result</string>
+    <string name="quiz_result_out_of">out of %1$d</string>
+    <string name="quiz_play_again">Play Again</string>
+    <string name="quiz_feedback_correct">Correct answer!</string>
+    <string name="quiz_feedback_wrong">Wrong answer!</string>
+    <string name="quiz_load_error">Error loading quiz data.</string>
+    <string name="quiz_not_enough_questions">Not enough questions in JSON to generate a full quiz.</string>
+
+    <string name="title_ep">Episode</string>
+    <string name="order_ep">SX-EPX</string>
+    <string name="date_ep">XX-XX-XXX</string>
+
+    <string name="characters_ep">Characters in the episode</string>
+
+    <string name="logout">Logout</string>
+    <string name="login_subtitle">Explore the infinite dimensions</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="login">Login</string>
+    <string name="register">Register</string>
+    <string name="register_title">Create Account</string>
+    <string name="register_subtitle">Join the multiverse</string>
+    <string name="hint_confirm_password">Confirm Password</string>
+    <string name="label_species">SPECIES</string>
+    <string name="label_gender">GENDER</string>
+    <string name="label_origin">ORIGIN</string>
+    <string name="label_location">LOCATION</string>
+    <string name="label_episodes">EPISODES</string>
+    <string name="hint_search">Buscar…</string>
+    <string name="profile_user_default">User</string>
+    <string name="profile_email_default">User@gmail.com</string>
+    <string name="error_too_many_requests">Too many API Requests</string>
+    <string name="error_no_user_id">No ha conseguido el ID</string>
+    <string name="favorites_count">Tienes %1$d personajes</string>
+    <string name="error_with_reason">Error: %1$s</string>
+    <string name="error_user_not_authenticated">Usuario no autenticado</string>
+    <string name="error_nothing_found">No se ha encontrado nada</string>
+    <string name="error_login_required">Por favor, inicia sesiÃ³n primero</string>
+    <string name="error_checking_favorite">Error al verificar preferit</string>
+    <string name="favorite_saved">%1$s guardat en preferits</string>
+    <string name="error_saving_favorite">Error al guardar: %1$s</string>
+    <string name="favorite_removed">%1$s ja no es preferida</string>
+    <string name="error_removing_favorite">Error al borrar: %1$s</string>
+    <string name="error_all_fields_required">Error: All fields are required</string>
+    <string name="error_passwords_must_match">Error: The password must coincide</string>
+    <string name="welcome_multiverse_explorer">Welcome to Multiverse Explorer</string>
+    <string name="error_register_failed">Error: Failure register.</string>
+    <string name="error_invalid_credentials">Error: Invalid credentials.</string>
+</resources>

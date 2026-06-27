@@ -1,0 +1,100 @@
+{
+  "questions": [
+    {
+      "type": "A",
+      "prompt": "Who is this character?",
+      "imageUrl": "https://rickandmortyapi.com/api/character/avatar/1.jpeg",
+      "episodeTitle": "",
+      "options": ["Rick Sanchez", "Morty Smith", "Jerry Smith", "Evil Morty"],
+      "correctOption": "Rick Sanchez"
+    },
+    {
+      "type": "A",
+      "prompt": "Who is this character?",
+      "imageUrl": "https://rickandmortyapi.com/api/character/avatar/2.jpeg",
+      "episodeTitle": "",
+      "options": ["Morty Smith", "Summer Smith", "Rick Sanchez", "Birdperson"],
+      "correctOption": "Morty Smith"
+    },
+    {
+      "type": "A",
+      "prompt": "Who is this character?",
+      "imageUrl": "https://rickandmortyapi.com/api/character/avatar/3.jpeg",
+      "episodeTitle": "",
+      "options": ["Beth Smith", "Summer Smith", "Jessica", "Unity"],
+      "correctOption": "Summer Smith"
+    },
+    {
+      "type": "A",
+      "prompt": "Who is this character?",
+      "imageUrl": "https://rickandmortyapi.com/api/character/avatar/4.jpeg",
+      "episodeTitle": "",
+      "options": ["Summer Smith", "Beth Smith", "Tammy Guetermann", "Birdperson"],
+      "correctOption": "Beth Smith"
+    },
+    {
+      "type": "A",
+      "prompt": "Who is this character?",
+      "imageUrl": "https://rickandmortyapi.com/api/character/avatar/5.jpeg",
+      "episodeTitle": "",
+      "options": ["Jerry Smith", "Mr. Meeseeks", "Rick Sanchez", "Evil Morty"],
+      "correctOption": "Jerry Smith"
+    },
+    {
+      "type": "A",
+      "prompt": "Who is this character?",
+      "imageUrl": "https://rickandmortyapi.com/api/character/avatar/47.jpeg",
+      "episodeTitle": "",
+      "options": ["Birdperson", "Mr. Poopybutthole", "Noob-Noob", "Squanchy"],
+      "correctOption": "Birdperson"
+    },
+    {
+      "type": "B",
+      "prompt": "Which character appears in this episode?",
+      "imageUrl": "",
+      "episodeTitle": "Pilot",
+      "options": ["Rick Sanchez", "Evil Morty", "Birdperson", "Squanchy"],
+      "correctOption": "Rick Sanchez"
+    },
+    {
+      "type": "B",
+      "prompt": "Which character appears in this episode?",
+      "imageUrl": "",
+      "episodeTitle": "Lawnmower Dog",
+      "options": ["Morty Smith", "Unity", "Noob-Noob", "Mr. Poopybutthole"],
+      "correctOption": "Morty Smith"
+    },
+    {
+      "type": "B",
+      "prompt": "Which character appears in this episode?",
+      "imageUrl": "",
+      "episodeTitle": "Anatomy Park",
+      "options": ["Jerry Smith", "Noob-Noob", "Birdperson", "Krombopulos Michael"],
+      "correctOption": "Jerry Smith"
+    },
+    {
+      "type": "B",
+      "prompt": "Which character appears in this episode?",
+      "imageUrl": "",
+      "episodeTitle": "M. Night Shaym-Aliens!",
+      "options": ["Jerry Smith", "Tammy Guetermann", "Mr. Meeseeks", "Unity"],
+      "correctOption": "Jerry Smith"
+    },
+    {
+      "type": "B",
+      "prompt": "Which character appears in this episode?",
+      "imageUrl": "",
+      "episodeTitle": "Meeseeks and Destroy",
+      "options": ["Mr. Meeseeks", "Birdperson", "Noob-Noob", "Abradolf Lincler"],
+      "correctOption": "Mr. Meeseeks"
+    },
+    {
+      "type": "B",
+      "prompt": "Which character appears in this episode?",
+      "imageUrl": "",
+      "episodeTitle": "Rick Potion #9",
+      "options": ["Beth Smith", "Squanchy", "Jessica", "Unity"],
+      "correctOption": "Beth Smith"
+    }
+  ]
+}

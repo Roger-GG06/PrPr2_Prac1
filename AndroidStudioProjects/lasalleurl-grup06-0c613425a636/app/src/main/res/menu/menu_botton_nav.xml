@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:title="@string/home_title"
+        android:icon="@drawable/home_icon_silhouette"
+        android:id="@+id/menu_home"/>
+
+    <item android:title="@string/profile_title"
+        android:icon="@drawable/person"
+        android:id="@+id/menu_profile"/>
+
+    <item android:title="@string/favorite_title"
+        android:icon="@drawable/heart"
+        android:id="@+id/menu_favorites"/>
+
+    <item android:title="@string/cart_title"
+        android:icon="@drawable/cart"
+        android:id="@+id/menu_cart"/>
+</menu>
