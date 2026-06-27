@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/dark_blue"
+    android:background="@color/white"
     tools:context=".fragments.HomeFragment">
 
     <TextView
@@ -18,6 +18,15 @@
         android:text="@string/app_name"
         android:textColor="@color/white"
         android:textSize="32sp" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvCategories"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_below="@id/etSearch"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
     <ImageView
         android:id="@+id/imageView"
@@ -45,20 +54,19 @@
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:textColor="@color/black"
-        android:textColorHint="@color/light_gray" />
+        android:textColorHint="@color/gray" />
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerViewCharacters"
+        android:id="@+id/recyclerViewProducts"
         android:layout_width="match_parent"
-        android:layout_height="529dp"
-        android:layout_below="@+id/etSearch"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentEnd="true"
+        android:layout_height="match_parent"
+        android:layout_below="@id/rvCategories"
         android:layout_alignParentBottom="true"
-        android:layout_marginStart="0dp"
-        android:layout_marginTop="9dp"
-        android:layout_marginEnd="0dp"
-        android:layout_marginBottom="70dp" />
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="70dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:clipToPadding="false" />
 
     <ImageView
         android:id="@+id/imageView4"

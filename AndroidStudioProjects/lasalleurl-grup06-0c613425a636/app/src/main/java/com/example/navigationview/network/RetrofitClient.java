@@ -5,7 +5,7 @@ import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 public class RetrofitClient {
-    private static final String BASE_URL = "https://rickandmortyapi.com/";
+    private static final String BASE_URL = "https://dummyjson.com/";
     private static RetrofitClient instance;
     private final ApiService apiService;
     private RetrofitClient() {

@@ -20,7 +20,7 @@
         android:background="@color/blue"
         app:itemActiveIndicatorStyle="@android:color/black"
         app:itemIconTint="@color/bottom_nav_colors"
-        app:itemRippleColor="@color/light_green"
+        app:itemRippleColor="@color/dark_green"
         app:itemTextColor="@color/bottom_nav_colors"
         app:menu="@menu/menu_botton_nav" />
 
