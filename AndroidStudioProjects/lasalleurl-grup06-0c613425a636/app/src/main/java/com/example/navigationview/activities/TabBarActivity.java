@@ -1,25 +1,17 @@
 package com.example.navigationview.activities;
 
 import android.os.Bundle;
-import android.view.MenuItem;
 
 import androidx.activity.EdgeToEdge;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.navigationview.fragments.CartFragment;
-import com.example.navigationview.fragments.DiscoFragment;
 import com.example.navigationview.fragments.FaveFragment;
 import com.example.navigationview.fragments.HomeFragment;
 import com.example.navigationview.fragments.PfpFragment;
-import com.example.navigationview.fragments.QuizFragment;
 import com.example.navigationview.R;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.navigation.NavigationBarView;
 
 public class TabBarActivity extends AppCompatActivity {
     BottomNavigationView bottomNavigationView;

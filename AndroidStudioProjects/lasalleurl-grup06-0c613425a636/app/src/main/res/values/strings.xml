@@ -5,6 +5,10 @@
     <string name="profile_title">Profile</string>
     <string name="app_name">ShopApp</string>
 
+    <string name="title_password">Password</string>
+    <string name="title_username">Username</string>
+    <string name="hint_user">Try with: emilys / emilypass</string>
+
     <string name="quiz_presentation">Rick and Morty Quiz</string>
     <string name="btn_start_quiz">Start Quiz</string>
     <string name="quiz_last_result_label">Quiz Result</string>
@@ -27,8 +31,8 @@
     <string name="characters_ep">Characters in the episode</string>
 
     <string name="logout">Logout</string>
-    <string name="login_subtitle">Explore the infinite dimensions</string>
-    <string name="hint_email">Email</string>
+    <string name="login_subtitle">Sign in to continue</string>
+    <string name="hint_username">Username</string>
     <string name="hint_password">Password</string>
     <string name="login">Login</string>
     <string name="register">Register</string>
