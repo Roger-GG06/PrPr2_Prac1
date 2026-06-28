@@ -17,8 +17,7 @@
         android:layout_marginTop="15dp"
         android:text="@string/profile_title"
         android:textColor="@color/black"
-        android:textStyle="bold"
-        android:textSize="20sp" />
+        android:textSize="32sp" />
 
     <ImageView
         android:id="@+id/profilePic"

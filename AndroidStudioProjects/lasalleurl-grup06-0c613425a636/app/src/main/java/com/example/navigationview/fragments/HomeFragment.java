@@ -192,32 +192,30 @@ public class HomeFragment extends Fragment {
     }
 
     private void searchProduct(String query) {
-        RetrofitClient.getInstance().getApiService().searchProducts(query).enqueue(new Callback<ProductResponse>() {
-            @Override
-            public void onResponse(Call<ProductResponse> call, Response<ProductResponse> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    List<Product> filteredProducts = response.body().getProducts();
-                    adapter = new ProductAdapter(filteredProducts, product -> {
-                        ProductDetailFragment detailFragment = new ProductDetailFragment();
-                        Bundle bundle = new Bundle();
-                        bundle.putSerializable("product", product);
-                        detailFragment.setArguments(bundle);
-                        getParentFragmentManager().beginTransaction()
-                                .replace(R.id.fragment_container, detailFragment)
-                                .addToBackStack(null)
-                                .commit();
-                    });
-                    recyclerView.setAdapter(adapter);
-                } else {
-                    loadProducts();
-                }
-            }
+        if (query.isEmpty()) {
+            adapter.setProducts(allProducts);
+            return;
+        }
 
-            @Override
-            public void onFailure(Call<ProductResponse> call, Throwable t) {
-                Log.e("NETWORK", "onFailure: " + t.getMessage());
-            }
-        });
+        RetrofitClient.getInstance()
+                .getApiService()
+                .searchProducts(query)
+                .enqueue(new Callback<ProductResponse>() {
+
+                @Override
+                public void onResponse(Call<ProductResponse> call, Response<ProductResponse> response) {
+                    if (response.isSuccessful() && response.body() != null) {
+
+                        adapter.setProducts(response.body().getProducts());
+                    } else {
+                        adapter.setProducts(allProducts);
+                    }
+                }
+                @Override
+                public void onFailure(Call<ProductResponse> call, Throwable t) {
+                    Log.e("NETWORK", t.getMessage());
+                }
+            });
     }
 
     private void loadMoreProducts(String url) {
@@ -243,6 +241,7 @@ public class HomeFragment extends Fragment {
             @Override
             public void onResponse(Call<ProductResponse> call, Response<ProductResponse> response) {
                 isLoading = false;
+
                 if (response.isSuccessful() && response.body() != null) {
                     // Calcular la URL para la siguiente página
                     int currentSkip = response.body().getSkip();
@@ -254,6 +253,8 @@ public class HomeFragment extends Fragment {
                     }
 
                     List<Product> newProducts = response.body().getProducts();
+
+                    allProducts.addAll(newProducts);
                     adapter.addProducts(newProducts);
                     Log.d("NETWORK", "Cargados " + newProducts.size() + " productos más");
                 }

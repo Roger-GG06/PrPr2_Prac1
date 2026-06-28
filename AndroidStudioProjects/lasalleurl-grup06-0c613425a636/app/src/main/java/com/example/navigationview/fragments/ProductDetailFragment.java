@@ -1,42 +1,45 @@
 package com.example.navigationview.fragments;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.example.navigationview.R;
+import com.example.navigationview.adapters.ImageProductAdapter;
 import com.example.navigationview.models.Product;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.HashSet;
-import java.util.Set;
 
 public class ProductDetailFragment extends Fragment {
+    private RecyclerView rvProductImages;
     private Product product;
     private ImageView ivProductImage;
     private TextView tvProductName, tvProductRating, tvProductStock;
-    private TextView tvProductPrice, tvProductOldPrice, tvProductDiscount;
+    private TextView tvProductPrice, tvProductOldPrice, tvProductDiscount, tvProductCategory;
     private TextView tvProductDescription, tvQuantity;
-    private ImageButton btnBack, btnMinus, btnPlus;
-    private ImageButton btnAddToCart;
+    private ImageButton btnBack, btnMinus, btnPlus, btnFavorite;
+    private Button btnAddToCart;
     private int quantity = 1;
 
     private SharedPreferences sharedPreferences;
-    private Set<String> favoritesSet;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.detail_view_chara, container, false);
+        View view = inflater.inflate(R.layout.detail_view_prod, container, false);
 
         initViews(view);
         initSharedPreferences();
@@ -46,19 +49,21 @@ public class ProductDetailFragment extends Fragment {
             displayProductData();
             setupQuantitySelector();
             setupAddToCartButton();
+            isFavorite();
+            setupFavoriteButton();
         }
 
         return view;
     }
 
     private void initSharedPreferences() {
-        sharedPreferences = requireContext().getSharedPreferences("SalleMarketPrefs", android.content.Context.MODE_PRIVATE);
-        favoritesSet = sharedPreferences.getStringSet("favorites", new HashSet<>());
+        sharedPreferences = requireContext().getSharedPreferences("SalleMarketPrefs", Context.MODE_PRIVATE);
     }
 
     private void initViews(View view) {
         ivProductImage = view.findViewById(R.id.ivProductImage);
         tvProductName = view.findViewById(R.id.tvProductName);
+        tvProductCategory = view.findViewById(R.id.tvProductCategory);
         tvProductRating = view.findViewById(R.id.tvProductRating);
         tvProductStock = view.findViewById(R.id.tvProductStock);
         tvProductPrice = view.findViewById(R.id.tvProductPrice);
@@ -71,12 +76,34 @@ public class ProductDetailFragment extends Fragment {
         btnMinus = view.findViewById(R.id.btnMinus);
         btnPlus = view.findViewById(R.id.btnPlus);
         btnAddToCart = view.findViewById(R.id.btnAddToCart);
+        btnFavorite = view.findViewById(R.id.btnFavorite);
+
+        rvProductImages = view.findViewById(R.id.rvProductImages);
+
+        rvProductImages.setLayoutManager(
+                new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false)
+        );
 
         btnBack.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
+
+
     }
 
     private void displayProductData() {
-        if (product == null) return;
+        if (product == null){
+            return;
+        }
+        ImageProductAdapter imagesAdapter =
+                new ImageProductAdapter(product.getImages(), image -> {
+
+                    Glide.with(this)
+                            .load(image)
+                            .into(ivProductImage);
+                });
+
+        rvProductImages.setAdapter(imagesAdapter);
+
+        tvProductCategory.setText(product.getCategory());
 
         tvProductName.setText(product.getTitle());
 
@@ -127,8 +154,9 @@ public class ProductDetailFragment extends Fragment {
 
     private void addToCart() {
         String productId = String.valueOf(product.getId());
+        int userId = sharedPreferences.getInt("userId", -1);
 
-        String cartKey = "cart_" + productId;
+        String cartKey = "cart_" + userId + "_" + product.getId();
         int currentQuantity = sharedPreferences.getInt(cartKey, 0);
         int newQuantity = currentQuantity + quantity;
 
@@ -144,41 +172,44 @@ public class ProductDetailFragment extends Fragment {
         tvQuantity.setText("0");
     }
 
-    private boolean isFavorite() {
-        return favoritesSet.contains(String.valueOf(product.getId()));
-    }
 
+    private void setupFavoriteButton(){
+        btnFavorite.setOnClickListener(v -> {
+            toggleFavorite();
+        });
+    }
     private void updateFavoriteButtonUI(boolean isFavorite) {
         if (isFavorite) {
-            btnAddToCart.setColorFilter(ContextCompat.getColor(requireContext(), R.color.red));
+            btnFavorite.setColorFilter(ContextCompat.getColor(requireContext(), R.color.red));
         } else {
-            btnAddToCart.setColorFilter(ContextCompat.getColor(requireContext(), R.color.white));
+            btnFavorite.setColorFilter(ContextCompat.getColor(requireContext(), R.color.light_gray));
         }
     }
 
+    private void saveToFavorites() {
+        sharedPreferences.edit().putBoolean("favorite_" + product.getId(), true).apply();
+
+        updateFavoriteButtonUI(true);
+        Toast.makeText(getContext(),product.getTitle() + " añadido a favoritos", Toast.LENGTH_SHORT).show();
+    }
+
+    private void removeFromFavorites() {
+        sharedPreferences.edit().remove("favorite_" + product.getId()).apply();
+
+        updateFavoriteButtonUI(false);
+
+        Toast.makeText(getContext(),product.getTitle() + " eliminado de favoritos", Toast.LENGTH_SHORT).show();
+    }
+
+    private boolean isFavorite() {
+        return sharedPreferences.getBoolean("favorite_" + product.getId(), false);
+    }
+
     private void toggleFavorite() {
-        String productId = String.valueOf(product.getId());
-
-        if (favoritesSet.contains(productId)) {
-
-            favoritesSet.remove(productId);
-            sharedPreferences.edit()
-                    .putStringSet("favorites", favoritesSet)
-                    .apply();
-            Toast.makeText(getContext(),
-                    product.getTitle() + " eliminado de favoritos",
-                    Toast.LENGTH_SHORT).show();
-            updateFavoriteButtonUI(false);
+        if (isFavorite()) {
+            removeFromFavorites();
         } else {
-
-            favoritesSet.add(productId);
-            sharedPreferences.edit()
-                    .putStringSet("favorites", favoritesSet)
-                    .apply();
-            Toast.makeText(getContext(),
-                    product.getTitle() + " añadido a favoritos",
-                    Toast.LENGTH_SHORT).show();
-            updateFavoriteButtonUI(true);
+            saveToFavorites();
         }
     }
 }

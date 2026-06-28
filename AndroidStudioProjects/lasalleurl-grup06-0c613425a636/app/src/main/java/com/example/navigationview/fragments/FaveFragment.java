@@ -1,9 +1,11 @@
 package com.example.navigationview.fragments;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -16,6 +18,7 @@ import android.widget.Toast;
 
 import com.example.navigationview.R;
 import com.example.navigationview.adapters.ProductAdapter;
+import com.example.navigationview.models.Product;
 import com.example.navigationview.network.RetrofitClient;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -31,195 +34,85 @@ import retrofit2.Call;
 import retrofit2.Response;
 
 public class FaveFragment extends Fragment {
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
 
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
-
-    private EditText search;
-    private String nextPageUrl = null;
-    private boolean isLoading = false;
+    private RecyclerView recyclerView;
     private ProductAdapter adapter;
-
-    private FirebaseFirestore db;
-    private FirebaseAuth auth;
-    private String currentUserId;
+    private SharedPreferences sharedPreferences;
+    private List<Product> favorites = new ArrayList<>();
 
 
     public FaveFragment() {
         // Required empty public constructor
     }
-/*
-    public static FaveFragment newInstance(String param1, String param2) {
-        FaveFragment fragment = new FaveFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
 
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
-        initFirebase();
-    }
-
-    @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_home, container, false);
-        RecyclerView recyclerView = view.findViewById(R.id.recyclerViewProducts);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        View view = inflater.inflate(R.layout.fragment_fave, container, false);
 
-        search = view.findViewById(R.id.etSearch);
-        search.setOnEditorActionListener((v, actionId, event) -> {
-            String query = search.getText().toString().trim();
-            searchCharacter(query, recyclerView);
-            return true;
-        });
+        initViews(view);
+        initSharedPreferences();
+        loadFavorites();
 
-        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
-            @Override
-            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                if (!recyclerView.canScrollVertically(1)) {
-                    if (nextPageUrl != null) {
-                        loadMoreCharacters(nextPageUrl);
-                    }
-                }
-            }
-        });
-
-        loadCharacters(recyclerView);
         return view;
     }
 
-    private void initFirebase() {
-        db = FirebaseFirestore.getInstance();
-        auth = FirebaseAuth.getInstance();
+    private void initViews(View view) {
+        recyclerView = view.findViewById(R.id.recyclerViewProducts);
+        recyclerView.setLayoutManager(new GridLayoutManager(getContext(), 2));
 
-        if (auth.getCurrentUser() != null) {
-            currentUserId = auth.getCurrentUser().getUid();
-        } else {
-            Toast.makeText(getContext(), R.string.error_no_user_id, Toast.LENGTH_LONG).show();
-        }
-    }
+        adapter = new ProductAdapter(favorites, product -> {
 
+            ProductDetailFragment detailFragment = new ProductDetailFragment();
 
-    private void loadCharacters(RecyclerView recyclerView) {
-        if (currentUserId == null) {
-            Log.e("Characters", "currentUserId es null");
-            return;
-        }
+            Bundle bundle = new Bundle();
+            bundle.putSerializable("product", product);
+            detailFragment.setArguments(bundle);
 
-        db.collection("users")
-                .document(currentUserId)
-                .collection("favorites")
-                .get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
-                    List<Character> characters = new ArrayList<>();
-                    for (DocumentSnapshot document : queryDocumentSnapshots) {
-                        Character character = document.toObject(Character.class);
-                        if (character != null) {
-                            characters.add(character);
-                        } else {
-                        }
-                    }
-
-                    adapter = new ProductAdapter(products, character -> {
-                        CharacterDetailFragment detailFragment = new CharacterDetailFragment();
-                        Bundle bundle = new Bundle();
-                        bundle.putSerializable("character", character);
-                        detailFragment.setArguments(bundle);
-
-                        getParentFragmentManager().beginTransaction()
-                                .replace(R.id.fragment_container, detailFragment)
-                                .addToBackStack(null)
-                                .commit();
-                    });
-                    recyclerView.setAdapter(adapter);
-
-                    Toast.makeText(getContext(), getString(R.string.favorites_count, characters.size()), Toast.LENGTH_SHORT).show();
-                })
-                .addOnFailureListener(e -> {
-                    Toast.makeText(getContext(), getString(R.string.error_with_reason, e.getMessage()), Toast.LENGTH_LONG).show();
-                });
-    }
-
-    private void searchCharacter(String query, RecyclerView recyclerView) {
-        if (currentUserId == null) {
-            Log.e("Characters", "currentUserId es null");
-            Toast.makeText(getContext(), R.string.error_user_not_authenticated, Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        db.collection("users")
-                .document(currentUserId)
-                .collection("favorites")
-                .orderBy("name")
-                .startAt(query)
-                .endAt(query + "\uf8ff")
-                .get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
-                    List<Character> filteredCharacters = new ArrayList<>();
-
-                    for (DocumentSnapshot document : queryDocumentSnapshots) {
-                        Character character = document.toObject(Character.class);
-                        if (character != null) {
-                            filteredCharacters.add(character);
-                        }
-                    }
-
-                    if (!filteredCharacters.isEmpty()) {
-                        adapter = new ProductAdapter(filteredCharacters, character -> {
-                            CharacterDetailFragment detailFragment = new CharacterDetailFragment();
-                            Bundle bundle = new Bundle();
-                            bundle.putSerializable("character", character);
-                            detailFragment.setArguments(bundle);
-
-                            getParentFragmentManager().beginTransaction()
-                                    .replace(R.id.fragment_container, detailFragment)
-                                    .addToBackStack(null)
-                                    .commit();
-                        });
-                        recyclerView.setAdapter(adapter);
-                    } else {
-                        loadCharacters(recyclerView);
-                    }
-
-                    Log.d("Characters", "Búsqueda encontrada: " + filteredCharacters.size());
-                })
-                .addOnFailureListener(e -> {
-                    Toast.makeText(getContext(), R.string.error_nothing_found, Toast.LENGTH_SHORT).show();
-                    loadCharacters(recyclerView);
-                });
-    }
-
-    private void loadMoreCharacters(String url) {
-        isLoading = true;
-        RetrofitClient.getInstance().getApiService().getNextPage(url).enqueue(new Callback<CharacterResponse>() {
-            @Override
-            public void onResponse(Call<CharacterResponse> call, Response<CharacterResponse> response) {
-                isLoading = false;
-                if (response.isSuccessful() && response.body() != null) {
-                    nextPageUrl = response.body().getInfo().getNext();
-                    List<Character> newCharacters = response.body().getResults();
-                    adapter.addCharacters(newCharacters);
-                }  else if (response.code() == 429) {
-                    Toast.makeText(getContext(), R.string.error_too_many_requests, Toast.LENGTH_SHORT).show();
-                }
-            }
-            @Override
-            public void onFailure(Call<CharacterResponse> call, Throwable t) {
-                isLoading = false;
-            }
+            getParentFragmentManager()
+                    .beginTransaction()
+                    .replace(R.id.fragment_container, detailFragment)
+                    .addToBackStack(null)
+                    .commit();
         });
+        recyclerView.setAdapter(adapter);
     }
-*/
+
+    private void initSharedPreferences() {
+        sharedPreferences = requireContext().getSharedPreferences("SalleMarketPrefs", android.content.Context.MODE_PRIVATE);
+    }
+
+    private void loadFavorites() {
+
+        favorites.clear();
+
+        for (String key : sharedPreferences.getAll().keySet()) {
+
+            if (key.startsWith("favorite_")
+                    && sharedPreferences.getBoolean(key, false)) {
+
+                int productId = Integer.parseInt(key.replace("favorite_", ""));
+
+                RetrofitClient.getInstance()
+                        .getApiService()
+                        .getProductById(productId)
+                        .enqueue(new Callback<Product>() {
+
+                            @Override
+                            public void onResponse(Call<Product> call, Response<Product> response) {
+
+                                if (response.isSuccessful() && response.body() != null) {
+
+                                    favorites.add(response.body());
+                                    adapter.notifyDataSetChanged();
+                                }
+                            }
+
+                            @Override
+                            public void onFailure(Call<Product> call, Throwable t) {
+
+                            }
+                        });
+            }
+        }
+    }
 }

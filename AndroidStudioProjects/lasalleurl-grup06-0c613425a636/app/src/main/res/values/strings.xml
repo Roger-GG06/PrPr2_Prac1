@@ -11,7 +11,8 @@
 
     <string name="productName">Product name</string>
     <string name="category">Category</string>
-    <string name="price">13.99 €</string>
+    <string name="price">0.00 €</string>
+    <string name="discount">-0%</string>
     <string name="star">⭐</string>
     <string name="tvProductRating"> 3.0</string>
     <string name="stockBox">📦</string>
@@ -19,7 +20,9 @@
     <string name="inStock">in stock</string>
     <string name="number">1</string>
     <string name="addCart">🛒 Add to cart </string>
-    
+
+    <string name="total">Total: </string>
+    <string name="checkout">Checkout</string>
     
     
     <string name="title_ep">Episode</string>
