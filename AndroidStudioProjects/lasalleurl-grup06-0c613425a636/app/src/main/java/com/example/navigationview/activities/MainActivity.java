@@ -3,6 +3,7 @@ package com.example.navigationview.activities;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -39,6 +40,14 @@ public class MainActivity extends AppCompatActivity  {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
+
+        sharedPreferences = getSharedPreferences("SalleMarketPrefs", MODE_PRIVATE);
+
+        if (sharedPreferences.getBoolean("isLoggedIn", false)) {
+            startActivity(new Intent(this, TabBarActivity.class));
+            finish();
+            return;
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainLogin), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -85,8 +94,13 @@ public class MainActivity extends AppCompatActivity  {
                     editor.putString("email", userData.getEmail());
                     editor.putString("firstName", userData.getFirstName());
                     editor.putString("lastName", userData.getLastName());
-                    editor.putInt("balance", 1000);
+                    editor.putFloat("balance", 1000.0f);
                     editor.apply();
+
+                    Log.d("LOGIN", "firstName: " + sharedPreferences.getString("firstName", "NULL"));
+                    Log.d("LOGIN", "lastName: " + sharedPreferences.getString("lastName", "NULL"));
+                    Log.d("LOGIN", "username: " + sharedPreferences.getString("username", "NULL"));
+                    Log.d("LOGIN", "email: " + sharedPreferences.getString("email", "NULL"));
 
                     Toast.makeText(MainActivity.this,
                             "Benvingut/da " + userData.getFirstName() + "!",

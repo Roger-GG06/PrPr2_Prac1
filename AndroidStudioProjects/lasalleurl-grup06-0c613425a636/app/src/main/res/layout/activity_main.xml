@@ -17,7 +17,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:background="@color/blue"
+        android:background="@color/blanc_roto"
         app:itemActiveIndicatorStyle="@android:color/black"
         app:itemIconTint="@color/bottom_nav_colors"
         app:itemRippleColor="@color/dark_green"

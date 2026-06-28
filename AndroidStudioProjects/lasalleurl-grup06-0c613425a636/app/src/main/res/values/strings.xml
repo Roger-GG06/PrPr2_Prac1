@@ -28,7 +28,7 @@
 
     <string name="characters_ep">Characters in the episode</string>
 
-    <string name="logout">Logout</string>
+    <string name="logout">Log out</string>
     <string name="login_subtitle">Sign in to continue</string>
     <string name="hint_username">Username</string>
     <string name="hint_password">Password</string>
@@ -62,4 +62,6 @@
     <string name="welcome_multiverse_explorer">Welcome to Multiverse Explorer</string>
     <string name="error_register_failed">Error: Failure register.</string>
     <string name="error_invalid_credentials">Error: Invalid credentials.</string>
+
+    <string name="availableBalance">AVAILABLE BALANCE</string>
 </resources>
