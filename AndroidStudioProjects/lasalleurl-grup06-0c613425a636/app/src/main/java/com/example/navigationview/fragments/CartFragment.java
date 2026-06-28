@@ -17,14 +17,12 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.navigationview.R;
 import com.example.navigationview.adapters.CartAdapter;
-import com.example.navigationview.adapters.ProductAdapter;
 import com.example.navigationview.models.CartItem;
 import com.example.navigationview.models.Product;
 import com.example.navigationview.network.RetrofitClient;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -211,7 +209,8 @@ public class CartFragment extends Fragment {
             return;
         }
 
-        float balance = sharedPreferences.getFloat("balance", 1000);
+        String balanceKey = "balance_" + userId;
+        float balance = sharedPreferences.getFloat(balanceKey, 1000);
 
         if (totalPrice > balance) {
             new AlertDialog.Builder(getContext())
@@ -243,11 +242,13 @@ public class CartFragment extends Fragment {
     }
 
     private void processCheckout() {
-        float balance = sharedPreferences.getFloat("balance", 1000f);
+        String balanceKey = "balance_" + userId;
+        float balance = sharedPreferences.getFloat(balanceKey, 1000f);
         float newBalance = (float) (balance - totalPrice);
 
         SharedPreferences.Editor editor = sharedPreferences.edit();
-        editor.putFloat("balance", newBalance);
+
+        editor.putFloat(balanceKey, newBalance);
 
         String prefix = "cart_" + userId + "_";
         for (String key : sharedPreferences.getAll().keySet()) {

@@ -18,9 +18,6 @@ import com.example.navigationview.R;
 import com.example.navigationview.network.ApiClient;
 import com.example.navigationview.network.ApiService;
 
-import com.example.navigationview.R;
-import com.example.navigationview.network.ApiService;
-import com.example.navigationview.network.RetrofitClient;
 import com.example.navigationview.models.LoginRequest;
 import com.example.navigationview.models.LoginResponse;
 
@@ -94,7 +91,11 @@ public class MainActivity extends AppCompatActivity  {
                     editor.putString("email", userData.getEmail());
                     editor.putString("firstName", userData.getFirstName());
                     editor.putString("lastName", userData.getLastName());
-                    editor.putFloat("balance", 1000.0f);
+                    String balanceKey = "balance_" + userData.getId();
+                    if (!sharedPreferences.contains(balanceKey)) {
+                        editor.putFloat(balanceKey, 1000.0f);
+                    }
+
                     editor.apply();
 
                     Log.d("LOGIN", "firstName: " + sharedPreferences.getString("firstName", "NULL"));

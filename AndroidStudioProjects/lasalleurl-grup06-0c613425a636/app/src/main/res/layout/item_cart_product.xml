@@ -68,7 +68,7 @@
                 android:id="@+id/btnMinus"
                 android:layout_width="32dp"
                 android:layout_height="32dp"
-                android:background="@drawable/plus"
+                android:background="@drawable/minus"
                 android:src="@drawable/minus"
                 android:padding="4dp"
                 android:contentDescription="Restar" />
@@ -86,7 +86,7 @@
                 android:id="@+id/btnPlus"
                 android:layout_width="32dp"
                 android:layout_height="32dp"
-                android:background="@drawable/minus"
+                android:background="@drawable/plus"
                 android:src="@drawable/plus"
                 android:padding="4dp"
                 android:contentDescription="Añadir" />

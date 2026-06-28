@@ -64,7 +64,8 @@ public class PfpFragment extends Fragment {
             Log.d("PFP", "username: " + sharedPreferences.getString("username", "NULL"));
             Log.d("PFP", "email: " + sharedPreferences.getString("email", "NULL"));
 
-            float balance = sharedPreferences.getFloat("balance", 1000.0f);
+            String balanceKey = "balance_" + sharedPreferences.getInt("userId", -1);
+            float balance = sharedPreferences.getFloat(balanceKey, 1000.0f);
 
             tvPfpNameSurname.setText(firstName + " " + lastName);
             tvPfpUser.setText("@"+ username);
@@ -96,7 +97,9 @@ public class PfpFragment extends Fragment {
 
     public void updateBalance(float newBalance) {
         SharedPreferences.Editor editor = sharedPreferences.edit();
-        editor.putFloat("balance", newBalance);
+
+        String balanceKey = "balance_" + sharedPreferences.getInt("userId", -1);
+        editor.putFloat(balanceKey, newBalance);
         editor.apply();
 
         if (tvPfpBalance != null) {

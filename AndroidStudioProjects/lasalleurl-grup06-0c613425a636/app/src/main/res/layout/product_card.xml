@@ -70,7 +70,6 @@
                     android:text="@string/price"/>
 
                 <TextView
-                    android:id="@+id/star"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textSize="12sp"

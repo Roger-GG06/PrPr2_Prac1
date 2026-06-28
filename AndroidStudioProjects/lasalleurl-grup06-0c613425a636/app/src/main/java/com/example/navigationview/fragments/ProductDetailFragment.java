@@ -22,8 +22,6 @@ import com.example.navigationview.R;
 import com.example.navigationview.adapters.ImageProductAdapter;
 import com.example.navigationview.models.Product;
 
-import java.util.HashSet;
-
 public class ProductDetailFragment extends Fragment {
     private RecyclerView rvProductImages;
     private Product product;
@@ -187,22 +185,43 @@ public class ProductDetailFragment extends Fragment {
     }
 
     private void saveToFavorites() {
-        sharedPreferences.edit().putBoolean("favorite_" + product.getId(), true).apply();
+
+        int userId = sharedPreferences.getInt("userId", -1);
+
+        sharedPreferences.edit()
+                .putBoolean("favorite_" + userId + "_" + product.getId(), true)
+                .apply();
 
         updateFavoriteButtonUI(true);
-        Toast.makeText(getContext(),product.getTitle() + " añadido a favoritos", Toast.LENGTH_SHORT).show();
+
+        Toast.makeText(getContext(),
+                product.getTitle() + " añadido a favoritos",
+                Toast.LENGTH_SHORT).show();
     }
 
     private void removeFromFavorites() {
-        sharedPreferences.edit().remove("favorite_" + product.getId()).apply();
+
+        int userId = sharedPreferences.getInt("userId", -1);
+
+        sharedPreferences.edit()
+                .remove("favorite_" + userId + "_" + product.getId())
+                .apply();
 
         updateFavoriteButtonUI(false);
 
-        Toast.makeText(getContext(),product.getTitle() + " eliminado de favoritos", Toast.LENGTH_SHORT).show();
+        Toast.makeText(getContext(),
+                product.getTitle() + " eliminado de favoritos",
+                Toast.LENGTH_SHORT).show();
     }
 
     private boolean isFavorite() {
-        return sharedPreferences.getBoolean("favorite_" + product.getId(), false);
+
+        int userId = sharedPreferences.getInt("userId", -1);
+
+        return sharedPreferences.getBoolean(
+                "favorite_" + userId + "_" + product.getId(),
+                false
+        );
     }
 
     private void toggleFavorite() {

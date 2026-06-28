@@ -16,6 +16,6 @@
         android:textSize="14sp"
         android:textStyle="bold"
         android:textColor="@color/black"
-        android:text="Hola"/>
+        android:text="@string/category"/>
 
 </LinearLayout>

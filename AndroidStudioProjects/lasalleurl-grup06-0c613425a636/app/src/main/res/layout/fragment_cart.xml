@@ -21,7 +21,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Mensaje cuando el carrito está vacío -->
     <TextView
         android:id="@+id/tvEmptyCart"
         android:layout_width="wrap_content"

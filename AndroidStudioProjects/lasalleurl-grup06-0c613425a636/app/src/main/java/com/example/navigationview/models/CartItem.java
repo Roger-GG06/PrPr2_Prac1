@@ -6,14 +6,6 @@ public class CartItem {
     private int quantity;
     private int productId;
 
-    public CartItem(Product product, int quantity) {
-        this.product = product;
-        this.quantity = quantity;
-        if (product != null) {
-            this.productId = product.getId();
-        }
-    }
-
     public CartItem(int productId, int quantity) {
         this.productId = productId;
         this.quantity = quantity;
@@ -41,10 +33,6 @@ public class CartItem {
 
     public int getProductId() {
         return productId;
-    }
-
-    public void setProductId(int productId) {
-        this.productId = productId;
     }
 
     public double getSubtotal() {

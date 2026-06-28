@@ -3,27 +3,18 @@ package com.example.navigationview.fragments;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 
-import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
-import android.widget.Toast;
 
 import com.example.navigationview.R;
 import com.example.navigationview.adapters.ProductAdapter;
 import com.example.navigationview.models.Product;
 import com.example.navigationview.network.RetrofitClient;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.DocumentSnapshot;
-
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,7 +33,6 @@ public class FaveFragment extends Fragment {
 
 
     public FaveFragment() {
-        // Required empty public constructor
     }
 
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -82,21 +72,19 @@ public class FaveFragment extends Fragment {
     }
 
     private void loadFavorites() {
-
         favorites.clear();
+        int userId = sharedPreferences.getInt("userId", -1);
+        String prefix = "favorite_" + userId + "_";
 
         for (String key : sharedPreferences.getAll().keySet()) {
-
-            if (key.startsWith("favorite_")
+            if (key.startsWith(prefix)
                     && sharedPreferences.getBoolean(key, false)) {
 
-                int productId = Integer.parseInt(key.replace("favorite_", ""));
-
+                int productId = Integer.parseInt(key.replace(prefix, ""));
                 RetrofitClient.getInstance()
                         .getApiService()
                         .getProductById(productId)
                         .enqueue(new Callback<Product>() {
-
                             @Override
                             public void onResponse(Call<Product> call, Response<Product> response) {
 
@@ -106,7 +94,6 @@ public class FaveFragment extends Fragment {
                                     adapter.notifyDataSetChanged();
                                 }
                             }
-
                             @Override
                             public void onFailure(Call<Product> call, Throwable t) {
 
@@ -115,4 +102,5 @@ public class FaveFragment extends Fragment {
             }
         }
     }
+
 }
