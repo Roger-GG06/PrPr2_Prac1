@@ -1,10 +1,12 @@
 package com.example.navigationview.fragments;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,85 +15,95 @@ import android.widget.TextView;
 
 import com.example.navigationview.R;
 import com.example.navigationview.activities.MainActivity;
-import com.google.firebase.auth.FirebaseAuth;
 
-import java.util.Objects;
-
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link PfpFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class PfpFragment extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
-
-    private TextView tvMail;
-    private TextView tvName;
+    private TextView tvPfpNameSurname, tvPfpUser, tvPfpBalance, tvUsernameValue, tvEmailValue;
     private Button btnLogout;
+    private SharedPreferences sharedPreferences;
 
     public PfpFragment() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment PfpFragment.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static PfpFragment newInstance(String param1, String param2) {
-        PfpFragment fragment = new PfpFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
     }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-
         View view = inflater.inflate(R.layout.fragment_pfp, container, false);
 
+        initViews(view);
+        initSharedPreferences();
+        loadUserData();
 
-        tvMail = view.findViewById(R.id.tvPfpMail);
-        btnLogout = view.findViewById(R.id.btnPfpLogout);
-
-        tvMail.setText(Objects.requireNonNull(FirebaseAuth.getInstance().getCurrentUser()).getEmail());
-
-        btnLogout.setOnClickListener(v -> {
-            FirebaseAuth.getInstance().signOut(); // LogOut
-
-            Intent intent = new Intent(getActivity(), MainActivity.class);
-
-            startActivity(intent);
-            requireActivity().finish(); // Cierra la Actividad padre
-
-        });
-
+        btnLogout.setOnClickListener(v -> logout());
 
         return view;
+    }
+
+    private void initViews(View view) {
+        tvPfpNameSurname = view.findViewById(R.id.tvPfpNameSurname);
+        tvPfpUser = view.findViewById(R.id.tvPfpUser);
+        tvPfpBalance = view.findViewById(R.id.tvPfpBalance);
+        tvUsernameValue = view.findViewById(R.id.tvUsernameValue);
+        tvEmailValue = view.findViewById(R.id.tvEmailValue);
+        btnLogout = view.findViewById(R.id.btnPfpLogout);
+    }
+
+    private void initSharedPreferences() {
+        sharedPreferences = requireContext().getSharedPreferences("SalleMarketPrefs", android.content.Context.MODE_PRIVATE);
+    }
+
+    private void loadUserData() {
+        try {
+            String firstName = sharedPreferences.getString("firstName", "Name");
+            String lastName = sharedPreferences.getString("lastName", "Surname");
+            String username = sharedPreferences.getString("username", "User");
+            String email = sharedPreferences.getString("email", "email@gmail.com");
+
+            Log.d("PFP", "firstName: " + sharedPreferences.getString("firstName", "NULL"));
+            Log.d("PFP", "lastName: " + sharedPreferences.getString("lastName", "NULL"));
+            Log.d("PFP", "username: " + sharedPreferences.getString("username", "NULL"));
+            Log.d("PFP", "email: " + sharedPreferences.getString("email", "NULL"));
+
+            String balanceKey = "balance_" + sharedPreferences.getInt("userId", -1);
+            float balance = sharedPreferences.getFloat(balanceKey, 1000.0f);
+
+            tvPfpNameSurname.setText(firstName + " " + lastName);
+            tvPfpUser.setText("@"+ username);
+            tvPfpBalance.setText(String.format("%.2f €", balance));
+            tvUsernameValue.setText(username);
+            tvEmailValue.setText(email);
+
+            Log.e("PFP_ERROR", "🔥 Datos mostrados correctamente");
+        } catch (Exception e) {
+            Log.e("PFP_ERROR", "❌ Error en loadUserData: " + e.getMessage());
+        }
+    }
+
+    private void logout() {
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.putBoolean("isLoggedIn", false);
+        editor.remove("firstName");
+        editor.remove("lastName");
+        editor.remove("username");
+        editor.remove("email");
+        editor.remove("password");
+        editor.apply();
+
+        Intent intent = new Intent(getActivity(), MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        requireActivity().finish();
+    }
+
+    public void updateBalance(float newBalance) {
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+
+        String balanceKey = "balance_" + sharedPreferences.getInt("userId", -1);
+        editor.putFloat(balanceKey, newBalance);
+        editor.apply();
+
+        if (tvPfpBalance != null) {
+            tvPfpBalance.setText(String.format("%.2f €", newBalance));
+        }
     }
 }

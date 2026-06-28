@@ -4,6 +4,7 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -14,84 +15,57 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import com.example.navigationview.models.Character;
-import com.example.navigationview.models.CharacterResponse;
-import com.example.navigationview.models.Episode;
+import com.example.navigationview.adapters.CategoryAdapter;
+import com.example.navigationview.models.Category;
+import com.example.navigationview.models.Product;
+import com.example.navigationview.models.ProductResponse;
 import com.example.navigationview.R;
-import com.example.navigationview.models.EpisodeResponse;
 import com.example.navigationview.network.RetrofitClient;
-import com.example.navigationview.adapters.CharacterAdapter;
+import com.example.navigationview.adapters.ProductAdapter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import retrofit2.Callback;
-
 import retrofit2.Call;
 import retrofit2.Response;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link HomeFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class HomeFragment extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
-
-    private EditText search;
+    private int totalProducts = 0;
+    private final int LIMIT = 20;
     private String nextPageUrl = null;
     private boolean isLoading = false;
-    private CharacterAdapter adapter;
+
+    private EditText search;
+    private ProductAdapter adapter;
+    private CategoryAdapter categoryAdapter;
+    private RecyclerView recyclerView;
+    private RecyclerView rvCategories;
+    private List<Product> allProducts = new ArrayList<>();
+    private String currentCategory = "All";
+
 
     public HomeFragment() {
         // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment HomeFragment.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static HomeFragment newInstance(String param1, String param2) {
-        HomeFragment fragment = new HomeFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
     }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_home, container, false);
-        RecyclerView recyclerView = view.findViewById(R.id.recyclerViewCharacters);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+
+        recyclerView = view.findViewById(R.id.recyclerViewProducts);
+        recyclerView.setLayoutManager(new GridLayoutManager(getContext(), 2));
+
+        rvCategories  = view.findViewById(R.id.rvCategories);
+        rvCategories.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false));
+
 
         search = view.findViewById(R.id.etSearch);
         search.setOnEditorActionListener((v, actionId, event) -> {
             String query = search.getText().toString().trim();
-            searchCharacter(query, recyclerView);
+            searchProduct(query);
             return true;
         });
 
@@ -100,37 +74,102 @@ public class HomeFragment extends Fragment {
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                 if (!isLoading && !recyclerView.canScrollVertically(1)) {
                     if (nextPageUrl != null) {
-                        loadMoreCharacters(nextPageUrl);
+                        loadMoreProducts(nextPageUrl);
                     }
                 }
             }
         });
 
-        loadCharacters(recyclerView);
-        loadEpisodes();
+        loadProducts();
+        loadCategories();
         return view;
     }
 
-
-    private void loadCharacters(RecyclerView recyclerView) {
-        Call<CharacterResponse> call = RetrofitClient
+    private void loadCategories() {
+        Call<List<Category>> call = RetrofitClient
                 .getInstance()
                 .getApiService()
-                .getAllCharacters();
-        call.enqueue(new Callback<CharacterResponse>() {
+                .getCategories();
+        call.enqueue(new Callback<List<Category>>() {
             @Override
-            public void onResponse(Call<CharacterResponse> call, Response<CharacterResponse> response) {
+            public void onResponse(Call<List<Category>> call, Response<List<Category>> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    nextPageUrl = response.body().getInfo().getNext();
-                    List<Character> posts =  response.body().getResults();
-                    adapter = new CharacterAdapter(posts, character -> {
+                    List<Category> categories = response.body();
+                    Category categoryAll = new Category("All", "All");
 
-                        CharacterDetailFragment detailFragment = new CharacterDetailFragment();
+                    categories.add(0, categoryAll);
 
+                    categoryAdapter = new CategoryAdapter(categories, category -> {
+                        currentCategory = category.getName();
+                        filterProductsByCategory(category.getName());
+                    });
+                    rvCategories.setAdapter(categoryAdapter);
+
+                    Log.d("CATEGORIES", "Categorías cargadas: " + categories.size());
+                } else {
+                    Log.d("CATEGORIES", "Error al cargar categorías");
+                }
+            }
+            @Override
+            public void onFailure(Call<List<Category>> call, Throwable t) {
+                Log.d("CATEGORIES", "onFailure: " + t.getMessage());
+            }
+        });
+    }
+
+    private void filterProductsByCategory(String category) {
+        if (category.equals("All")) {
+            if (adapter != null) {
+                adapter.setProducts(allProducts);
+            }
+        } else {
+            Call<ProductResponse> call = RetrofitClient
+                    .getInstance()
+                    .getApiService()
+                    .getProductsByCategory(category);
+            call.enqueue(new Callback<ProductResponse>() {
+                @Override
+                public void onResponse(Call<ProductResponse> call, Response<ProductResponse> response) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        List<Product> filtered = response.body().getProducts();
+                        if (adapter != null) {
+                            adapter.setProducts(filtered);
+                        }
+                        Log.d("CATEGORIES", "Filtrados: " + filtered.size() + " productos de " + category);
+                    }
+                }
+                @Override
+                public void onFailure(Call<ProductResponse> call, Throwable t) {
+                    Log.d("CATEGORIES", "Error filtrando: " + t.getMessage());
+                }
+            });
+        }
+    }
+    private void loadProducts() {
+        Call<ProductResponse> call = RetrofitClient
+                .getInstance()
+                .getApiService()
+                .getAllProducts(LIMIT, 0);
+        call.enqueue(new Callback<ProductResponse>() {
+            @Override
+            public void onResponse(Call<ProductResponse> call, Response<ProductResponse> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    totalProducts = response.body().getTotal();
+
+                    int currentSkip = response.body().getSkip();
+                    int currentLimit = response.body().getLimit();
+                    if (currentSkip + currentLimit < totalProducts) {
+                        nextPageUrl = "products?limit=" + currentLimit + "&skip=" + (currentSkip + currentLimit);
+                    } else {
+                        nextPageUrl = null;
+                    }
+
+                    List<Product> posts = response.body().getProducts();
+                    adapter = new ProductAdapter(posts, product -> {
+                        ProductDetailFragment detailFragment = new ProductDetailFragment();
                         Bundle bundle = new Bundle();
-                        bundle.putSerializable("character", character);
+                        bundle.putSerializable("product", product);
                         detailFragment.setArguments(bundle);
-
                         getParentFragmentManager().beginTransaction()
                                 .replace(R.id.fragment_container, detailFragment)
                                 .addToBackStack(null)
@@ -138,7 +177,7 @@ public class HomeFragment extends Fragment {
                     });
                     recyclerView.setAdapter(adapter);
 
-                    Log.d("NETWORK", posts.toString());
+                    Log.d("NETWORK", "Productos cargados: " + posts.size() + "/" + totalProducts);
                 } else if (response.code() == 429) {
                     Toast.makeText(getContext(), R.string.error_too_many_requests, Toast.LENGTH_SHORT).show();
                 } else {
@@ -146,86 +185,85 @@ public class HomeFragment extends Fragment {
                 }
             }
             @Override
-            public void onFailure(Call<CharacterResponse> call, Throwable t) {
-                Log.d("NETWORK", "onFailure: ");
-
+            public void onFailure(Call<ProductResponse> call, Throwable t) {
+                Log.d("NETWORK", "onFailure: " + t.getMessage());
             }
         });
     }
 
+    private void searchProduct(String query) {
+        if (query.isEmpty()) {
+            adapter.setProducts(allProducts);
+            return;
+        }
 
-    private void searchCharacter(String query, RecyclerView recyclerView ) {
-        RetrofitClient.getInstance().getApiService().getCharactersByName(query).enqueue(new Callback<CharacterResponse>() {
-            @Override
-            public void onResponse(Call<CharacterResponse> call, Response<CharacterResponse> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    List<Character> filteredCharacters = response.body().getResults();
-                    adapter = new CharacterAdapter(filteredCharacters, character -> {
-
-                        CharacterDetailFragment detailFragment = new CharacterDetailFragment();
-
-                        Bundle bundle = new Bundle();
-                        bundle.putSerializable("character", character);
-                        detailFragment.setArguments(bundle);
-
-                        getParentFragmentManager().beginTransaction()
-                                .replace(R.id.fragment_container, detailFragment)
-                                .addToBackStack(null)
-                                .commit();
-                    });
-                    recyclerView.setAdapter(adapter);
-                } else {
-                    loadCharacters(recyclerView);
-                }
-            }
-
-            @Override
-            public void onFailure(Call<CharacterResponse> call, Throwable t) {
-                Log.e("NETWORK", "onFailure");
-            }
-        });
-    }
-
-    private void loadEpisodes() {
-        Call<EpisodeResponse> call = RetrofitClient
-                .getInstance()
+        RetrofitClient.getInstance()
                 .getApiService()
-                .getAllEpisodes();
-        call.enqueue(new Callback<EpisodeResponse>() {
-            @Override
-            public void onResponse(Call<EpisodeResponse> call, Response<EpisodeResponse> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    List<Episode> posts = response.body().getResults();
-                    Log.d("NETWORK", posts.toString());
-                } else {
-                    Log.d("NETWORK", "onResponse Error: ");
-                }
-            }
-            @Override
-            public void onFailure(Call<EpisodeResponse> call, Throwable t) {
-                Log.d("NETWORK", "onFailure: ");
+                .searchProducts(query)
+                .enqueue(new Callback<ProductResponse>() {
 
-            }
-        });
+                @Override
+                public void onResponse(Call<ProductResponse> call, Response<ProductResponse> response) {
+                    if (response.isSuccessful() && response.body() != null) {
+
+                        adapter.setProducts(response.body().getProducts());
+                    } else {
+                        adapter.setProducts(allProducts);
+                    }
+                }
+                @Override
+                public void onFailure(Call<ProductResponse> call, Throwable t) {
+                    Log.e("NETWORK", t.getMessage());
+                }
+            });
     }
 
-    private void loadMoreCharacters(String url) {
+    private void loadMoreProducts(String url) {
         isLoading = true;
-        RetrofitClient.getInstance().getApiService().getNextPage(url).enqueue(new Callback<CharacterResponse>() {
+
+        int limit = LIMIT;
+        int skip = 0;
+        try {
+            String queryParams = url.split("\\?")[1];
+            String[] params = queryParams.split("&");
+            for (String param : params) {
+                if (param.startsWith("limit=")) {
+                    limit = Integer.parseInt(param.split("=")[1]);
+                } else if (param.startsWith("skip=")) {
+                    skip = Integer.parseInt(param.split("=")[1]);
+                }
+            }
+        } catch (Exception e) {
+            Log.e("ERROR", "Error parseando URL");
+        }
+
+        RetrofitClient.getInstance().getApiService().getAllProducts(limit, skip).enqueue(new Callback<ProductResponse>() {
             @Override
-            public void onResponse(Call<CharacterResponse> call, Response<CharacterResponse> response) {
+            public void onResponse(Call<ProductResponse> call, Response<ProductResponse> response) {
                 isLoading = false;
+
                 if (response.isSuccessful() && response.body() != null) {
-                    nextPageUrl = response.body().getInfo().getNext();
-                    List<Character> newCharacters = response.body().getResults();
-                    adapter.addCharacters(newCharacters);
+                    // Calcular la URL para la siguiente página
+                    int currentSkip = response.body().getSkip();
+                    int currentLimit = response.body().getLimit();
+                    if (currentSkip + currentLimit < totalProducts) {
+                        nextPageUrl = "products?limit=" + currentLimit + "&skip=" + (currentSkip + currentLimit);
+                    } else {
+                        nextPageUrl = null;
+                    }
+
+                    List<Product> newProducts = response.body().getProducts();
+
+                    allProducts.addAll(newProducts);
+                    adapter.addProducts(newProducts);
+                    Log.d("NETWORK", "Cargados " + newProducts.size() + " productos más");
                 }
             }
             @Override
-            public void onFailure(Call<CharacterResponse> call, Throwable t) {
+            public void onFailure(Call<ProductResponse> call, Throwable t) {
                 isLoading = false;
+                Log.d("NETWORK", "onFailure: " + t.getMessage());
             }
         });
     }
-
 }

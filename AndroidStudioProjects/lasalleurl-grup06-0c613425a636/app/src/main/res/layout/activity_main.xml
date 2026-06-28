@@ -2,7 +2,6 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".activities.MainActivity">
@@ -17,10 +16,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:background="@color/blue"
+        android:background="@color/blanc_roto"
         app:itemActiveIndicatorStyle="@android:color/black"
         app:itemIconTint="@color/bottom_nav_colors"
-        app:itemRippleColor="@color/light_green"
+        app:itemRippleColor="@color/dark_green"
         app:itemTextColor="@color/bottom_nav_colors"
         app:menu="@menu/menu_botton_nav" />
 
